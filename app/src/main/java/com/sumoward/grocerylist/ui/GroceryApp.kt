@@ -184,6 +184,7 @@ fun GroceryApp(viewModel: GroceryViewModel) {
         editing?.let { item ->
             EditItemDialog(
                 item = item,
+                takenNames = state.items.filter { it.id != item.id }.map { it.name.lowercase() }.toSet(),
                 onDismiss = { editing = null },
                 onSave = { viewModel.update(it); editing = null },
                 onDelete = { viewModel.delete(it); editing = null },
@@ -382,6 +383,7 @@ private fun Modifier.clickableRow(onClick: () -> Unit) = this.clickable(onClick 
 @Composable
 private fun EditItemDialog(
     item: GroceryItem,
+    takenNames: Set<String>,
     onDismiss: () -> Unit,
     onSave: (GroceryItem) -> Unit,
     onDelete: (GroceryItem) -> Unit,
@@ -393,13 +395,17 @@ private fun EditItemDialog(
     var customDays by remember { mutableStateOf(if (RepeatOption.entries.any { it.days == item.repeatEveryDays }) "" else item.repeatEveryDays.toString()) }
     var staple by remember { mutableStateOf(item.isStaple) }
     var categoryMenu by remember { mutableStateOf(false) }
+    val nameTaken = name.trim().lowercase() in takenNames
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Edit item") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
+                OutlinedTextField(
+                    name, { name = it }, label = { Text("Name") }, singleLine = true, isError = nameTaken,
+                    supportingText = if (nameTaken) ({ Text("Another item already has this name") }) else null,
+                )
                 OutlinedTextField(quantity, { quantity = it }, label = { Text("Quantity (optional)") }, singleLine = true)
                 Box {
                     AssistChip(onClick = { categoryMenu = true }, label = { Text("Aisle: $category") })
@@ -435,7 +441,7 @@ private fun EditItemDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = name.isNotBlank(),
+                enabled = name.isNotBlank() && !nameTaken,
                 onClick = {
                     onSave(
                         item.copy(
