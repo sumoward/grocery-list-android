@@ -1,5 +1,6 @@
 package com.sumoward.grocerylist.ui
 
+import android.database.sqlite.SQLiteConstraintException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -59,7 +60,12 @@ class GroceryViewModel(private val repository: GroceryRepository) : ViewModel() 
     fun removeFromList(item: GroceryItem) = viewModelScope.launch { repository.removeFromList(item) }
 
     fun update(item: GroceryItem) = viewModelScope.launch {
-        repository.update(item)
+        try {
+            repository.update(item)
+        } catch (_: SQLiteConstraintException) {
+            _messages.emit("There's already an item called ${item.name}")
+            return@launch
+        }
         refreshRecurring()
     }
 
