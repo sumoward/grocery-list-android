@@ -65,4 +65,7 @@ class ShareFormatterTest {
 
     @Test fun keepsVariantInNameWhenQuantityFollows() =
         assertEquals(listOf(ParsedItem("Milk (lactose free)", "2L")), ShareFormatter.parse("• Milk (lactose free) (2L)"))
+
+    @Test fun stripsNumberingWithoutSpace() =
+        assertEquals(listOf(ParsedItem("Milk"), ParsedItem("Eggs")), ShareFormatter.parse("1)Milk\n2.Eggs"))
 }

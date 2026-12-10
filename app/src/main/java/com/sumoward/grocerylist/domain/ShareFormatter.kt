@@ -20,7 +20,7 @@ object ShareFormatter {
         return "Grocery list (${toBuy.size})\n\n$body"
     }
 
-    private val bullet = Regex("""^\s*(?:[-*•·+]\s*|\d+[.)]\s+|\[ ?[xX ]?\]\s*)""")
+    private val bullet = Regex("""^\s*(?:[-*•·+]\s*|\d+[.)](?!\d)\s*|\[ ?[xX ]?\]\s*)""")
     private val trailingQuantity = Regex("""^(.*\S)\s*\(([^()]+)\)\s*$""")
     private val leadingQuantity = Regex("""^(\d+(?:\.\d+)?\s*(?:x|kg|g|l|ml|pack|packs|dozen)?)\s+(.+)$""", RegexOption.IGNORE_CASE)
 
