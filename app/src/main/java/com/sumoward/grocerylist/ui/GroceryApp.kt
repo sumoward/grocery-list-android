@@ -165,6 +165,22 @@ fun GroceryApp(viewModel: GroceryViewModel) {
             }
         }
 
+        val pendingImport by viewModel.pendingImport.collectAsStateWithLifecycle()
+        if (pendingImport.isNotEmpty()) {
+            AlertDialog(
+                onDismissRequest = viewModel::cancelImport,
+                title = { Text("Add ${pendingImport.size} shared item${if (pendingImport.size == 1) "" else "s"}?") },
+                text = {
+                    Text(
+                        pendingImport.joinToString("\n") { "• " + it.name + if (it.quantity.isNotBlank()) " (${it.quantity})" else "" },
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                    )
+                },
+                confirmButton = { TextButton(onClick = viewModel::confirmImport) { Text("Add to list") } },
+                dismissButton = { TextButton(onClick = viewModel::cancelImport) { Text("Cancel") } },
+            )
+        }
+
         editing?.let { item ->
             EditItemDialog(
                 item = item,

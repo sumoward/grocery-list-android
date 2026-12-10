@@ -6,10 +6,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.sumoward.grocerylist.data.GroceryItem
 import com.sumoward.grocerylist.data.GroceryRepository
+import com.sumoward.grocerylist.domain.ParsedItem
 import com.sumoward.grocerylist.domain.Recurrence
 import com.sumoward.grocerylist.domain.ShareFormatter
 import com.sumoward.grocerylist.domain.Suggestion
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,10 +51,24 @@ class GroceryViewModel(private val repository: GroceryRepository) : ViewModel() 
 
     fun addItem(item: GroceryItem) = viewModelScope.launch { repository.addToList(item.name) }
 
-    fun importText(text: String) = viewModelScope.launch {
-        val parsed = ShareFormatter.parse(text)
+    private val _pendingImport = MutableStateFlow<List<ParsedItem>>(emptyList())
+
+    /** Items parsed from text shared into the app, awaiting the user's confirmation. */
+    val pendingImport: StateFlow<List<ParsedItem>> = _pendingImport
+
+    fun importText(text: String) {
+        _pendingImport.value = ShareFormatter.parse(text)
+    }
+
+    fun confirmImport() = viewModelScope.launch {
+        val parsed = _pendingImport.value
+        _pendingImport.value = emptyList()
         repository.addAll(parsed)
         _messages.emit("Added ${parsed.size} item${if (parsed.size == 1) "" else "s"} from shared text")
+    }
+
+    fun cancelImport() {
+        _pendingImport.value = emptyList()
     }
 
     fun setInBasket(item: GroceryItem, inBasket: Boolean) = viewModelScope.launch { repository.setInBasket(item, inBasket) }
