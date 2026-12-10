@@ -59,4 +59,7 @@ class ShareFormatterTest {
             ShareFormatter.parse(text),
         )
     }
+
+    @Test fun keepsDecimalQuantities() =
+        assertEquals(listOf(ParsedItem("mince", "0.5 kg")), ShareFormatter.parse("0.5 kg mince"))
 }
