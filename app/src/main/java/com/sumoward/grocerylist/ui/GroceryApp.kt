@@ -395,7 +395,7 @@ private fun EditItemDialog(
     var customDays by remember { mutableStateOf(if (RepeatOption.entries.any { it.days == item.repeatEveryDays }) "" else item.repeatEveryDays.toString()) }
     var staple by remember { mutableStateOf(item.isStaple) }
     var categoryMenu by remember { mutableStateOf(false) }
-    val nameTaken = name.trim().lowercase() in takenNames
+    val nameTaken = name.trim() != item.name && name.trim().lowercase() in takenNames
 
     AlertDialog(
         onDismissRequest = onDismiss,
