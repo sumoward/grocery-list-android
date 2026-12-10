@@ -62,4 +62,7 @@ class ShareFormatterTest {
 
     @Test fun keepsDecimalQuantities() =
         assertEquals(listOf(ParsedItem("mince", "0.5 kg")), ShareFormatter.parse("0.5 kg mince"))
+
+    @Test fun keepsVariantInNameWhenQuantityFollows() =
+        assertEquals(listOf(ParsedItem("Milk (lactose free)", "2L")), ShareFormatter.parse("• Milk (lactose free) (2L)"))
 }

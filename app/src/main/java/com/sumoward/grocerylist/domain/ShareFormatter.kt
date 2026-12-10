@@ -21,7 +21,7 @@ object ShareFormatter {
     }
 
     private val bullet = Regex("""^\s*(?:[-*•·+]\s*|\d+[.)]\s+|\[ ?[xX ]?\]\s*)""")
-    private val trailingQuantity = Regex("""^(.*?)\s*\((.+)\)\s*$""")
+    private val trailingQuantity = Regex("""^(.*\S)\s*\(([^()]+)\)\s*$""")
     private val leadingQuantity = Regex("""^(\d+(?:\.\d+)?\s*(?:x|kg|g|l|ml|pack|packs|dozen)?)\s+(.+)$""", RegexOption.IGNORE_CASE)
 
     /** Parses a pasted/shared list (e.g. forwarded from WhatsApp) into items. */
