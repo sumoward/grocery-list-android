@@ -29,6 +29,10 @@ class ListSectionsTest {
             listOf(ParsedItem("milk (2"), ParsedItem("bread"), ParsedItem("eggs")),
             parseTypedItems("milk (2, bread, eggs"),
         )
+        assertEquals(
+            listOf(ParsedItem("Milk", "1,5L"), ParsedItem("eggs (2"), ParsedItem("bread")),
+            parseTypedItems("Milk (1,5L), eggs (2, bread"),
+        )
     }
 
     @Test fun autocompleteRanksPrefixMatchesFirstAndSkipsItemsOnList() {

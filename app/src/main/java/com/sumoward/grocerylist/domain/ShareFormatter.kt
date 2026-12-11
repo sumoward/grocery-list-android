@@ -24,19 +24,27 @@ object ShareFormatter {
     private val trailingQuantity = Regex("""^(.*\S)\s*\(([^()]+)\)\s*$""")
     private val leadingQuantity = Regex("""^(\d+(?:\.\d+)?\s*(?:x|kg|g|l|ml|pack|packs|dozen)?)\s+(.+)$""", RegexOption.IGNORE_CASE)
 
-    /** Splits on commas that aren't inside "(…)", so "Milk (1,5L), bread" stays two items. */
+    /**
+     * Splits on commas that aren't inside a closed "(…)", so "Milk (1,5L), bread" stays two items.
+     * An unclosed "(" is treated as plain text.
+     */
     private fun splitOutsideBrackets(line: String): List<String> {
-        val parts = mutableListOf<String>()
-        var depth = 0
-        var start = 0
+        val open = ArrayDeque<Int>()
+        val inside = BooleanArray(line.length)
         line.forEachIndexed { i, c ->
             when (c) {
-                '(' -> depth++
-                ')' -> if (depth > 0) depth--
-                ',' -> if (depth == 0) { parts += line.substring(start, i); start = i + 1 }
+                '(' -> open.addLast(i)
+                ')' -> open.removeLastOrNull()?.let { from -> inside.fill(true, from, i) }
             }
         }
-        if (depth > 0) return line.split(',')
+        val parts = mutableListOf<String>()
+        var start = 0
+        line.forEachIndexed { i, c ->
+            if (c == ',' && !inside[i]) {
+                parts += line.substring(start, i)
+                start = i + 1
+            }
+        }
         parts += line.substring(start)
         return parts
     }
