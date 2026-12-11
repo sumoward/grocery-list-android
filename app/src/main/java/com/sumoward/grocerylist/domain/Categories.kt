@@ -46,14 +46,16 @@ object Categories {
         ),
     )
 
+    // Longer keywords first so "ice cream" beats "cream", "fish fingers" beats "fish", etc.
+    private val keywordsByLength: List<Pair<String, String>> =
+        keywords.flatMap { (category, words) -> words.map { it to category } }.sortedByDescending { it.first.length }
+
+    private val order: Map<String, Int> = all.withIndex().associate { (index, category) -> category to index }
+
     fun guess(name: String): String {
         val lower = name.lowercase()
-        // Longer keywords first so "ice cream" beats "cream", "fish fingers" beats "fish", etc.
-        return keywords.flatMap { (category, words) -> words.map { it to category } }
-            .sortedByDescending { it.first.length }
-            .firstOrNull { lower.contains(it.first) }
-            ?.second ?: OTHER
+        return keywordsByLength.firstOrNull { lower.contains(it.first) }?.second ?: OTHER
     }
 
-    fun sortKey(category: String): Int = all.indexOf(category).let { if (it < 0) all.size else it }
+    fun sortKey(category: String): Int = order[category] ?: all.size
 }
