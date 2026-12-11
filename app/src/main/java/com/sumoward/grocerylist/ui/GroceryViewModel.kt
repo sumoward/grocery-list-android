@@ -28,8 +28,10 @@ data class UiState(
 }
 
 class GroceryViewModel(private val repository: GroceryRepository) : ViewModel() {
-    val state: StateFlow<UiState> = combine(repository.items, repository.purchases) { items, purchases ->
-        UiState(items, Recurrence.suggestions(items, purchases, System.currentTimeMillis()))
+    private val now = MutableStateFlow(System.currentTimeMillis())
+
+    val state: StateFlow<UiState> = combine(repository.items, repository.purchases, now) { items, purchases, now ->
+        UiState(items, Recurrence.suggestions(items, purchases, now))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
@@ -43,6 +45,7 @@ class GroceryViewModel(private val repository: GroceryRepository) : ViewModel() 
     }
 
     fun refreshRecurring() = viewModelScope.launch {
+        now.value = System.currentTimeMillis()
         val added = repository.applyRecurring()
         if (added > 0) _messages.emit("Added $added repeating item${if (added == 1) "" else "s"} to your list")
     }
