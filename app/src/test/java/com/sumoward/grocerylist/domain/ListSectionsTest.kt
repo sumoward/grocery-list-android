@@ -22,6 +22,10 @@ class ListSectionsTest {
         )
     }
 
+    @Test fun commasInsideQuantitiesDoNotSplitItems() {
+        assertEquals(listOf(ParsedItem("Milk", "1,5L"), ParsedItem("bread")), parseTypedItems("Milk (1,5L), bread"))
+    }
+
     @Test fun autocompleteRanksPrefixMatchesFirstAndSkipsItemsOnList() {
         val items = listOf(
             item(1, "Brown bread"),

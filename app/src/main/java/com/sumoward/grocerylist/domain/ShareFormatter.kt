@@ -20,6 +20,7 @@ object ShareFormatter {
         return "Grocery list (${toBuy.size})\n\n$body"
     }
 
+    private val commaOutsideBrackets = Regex(""",(?![^()]*\))""")
     private val bullet = Regex("""^\s*(?:[-*•·+]\s*|\d+[.)](?!\d)\s*|\[ ?[xX ]?\]\s*)""")
     private val trailingQuantity = Regex("""^(.*\S)\s*\(([^()]+)\)\s*$""")
     private val leadingQuantity = Regex("""^(\d+(?:\.\d+)?\s*(?:x|kg|g|l|ml|pack|packs|dozen)?)\s+(.+)$""", RegexOption.IGNORE_CASE)
@@ -27,7 +28,7 @@ object ShareFormatter {
     /** Parses a pasted/shared list (e.g. forwarded from WhatsApp) into items. */
     fun parse(text: String): List<ParsedItem> =
         text.lines()
-            .flatMap { line -> if (bullet.containsMatchIn(line) || !line.contains(',')) listOf(line) else line.split(',') }
+            .flatMap { line -> if (bullet.containsMatchIn(line) || !line.contains(',')) listOf(line) else line.split(commaOutsideBrackets) }
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .filterNot { it.startsWith("*") && it.endsWith("*") && it.length > 1 }
