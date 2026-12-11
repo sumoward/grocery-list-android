@@ -36,6 +36,7 @@ object ShareFormatter {
                 ',' -> if (depth == 0) { parts += line.substring(start, i); start = i + 1 }
             }
         }
+        if (depth > 0) return line.split(',')
         parts += line.substring(start)
         return parts
     }
