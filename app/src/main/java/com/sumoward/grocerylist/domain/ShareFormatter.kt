@@ -20,15 +20,30 @@ object ShareFormatter {
         return "Grocery list (${toBuy.size})\n\n$body"
     }
 
-    private val commaOutsideBrackets = Regex(""",(?![^()]*\))""")
     private val bullet = Regex("""^\s*(?:[-*•·+]\s*|\d+[.)](?!\d)\s*|\[ ?[xX ]?\]\s*)""")
     private val trailingQuantity = Regex("""^(.*\S)\s*\(([^()]+)\)\s*$""")
     private val leadingQuantity = Regex("""^(\d+(?:\.\d+)?\s*(?:x|kg|g|l|ml|pack|packs|dozen)?)\s+(.+)$""", RegexOption.IGNORE_CASE)
 
+    /** Splits on commas that aren't inside "(…)", so "Milk (1,5L), bread" stays two items. */
+    private fun splitOutsideBrackets(line: String): List<String> {
+        val parts = mutableListOf<String>()
+        var depth = 0
+        var start = 0
+        line.forEachIndexed { i, c ->
+            when (c) {
+                '(' -> depth++
+                ')' -> if (depth > 0) depth--
+                ',' -> if (depth == 0) { parts += line.substring(start, i); start = i + 1 }
+            }
+        }
+        parts += line.substring(start)
+        return parts
+    }
+
     /** Parses a pasted/shared list (e.g. forwarded from WhatsApp) into items. */
     fun parse(text: String): List<ParsedItem> =
         text.lines()
-            .flatMap { line -> if (bullet.containsMatchIn(line) || !line.contains(',')) listOf(line) else line.split(commaOutsideBrackets) }
+            .flatMap { line -> if (bullet.containsMatchIn(line) || !line.contains(',')) listOf(line) else splitOutsideBrackets(line) }
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .filterNot { it.startsWith("*") && it.endsWith("*") && it.length > 1 }
