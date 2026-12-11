@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Grocery List</string>
+    <string name="import_to_list">Add to grocery list</string>
+</resources>
