@@ -61,6 +61,12 @@ class GroceryRepository(
         inTransaction { parsed.forEach { addToList(it.name, it.quantity) } }
     }
 
+    /** Puts a known item back on the list by id, keeping whatever its current saved details are. */
+    suspend fun putOnList(item: GroceryItem) = dao.putOnList(item.id, clock())
+
+    /** Undoes [removeFromList] without overwriting edits made to the item since. */
+    suspend fun restoreToList(item: GroceryItem) = dao.restoreToList(item.id, item.inBasket)
+
     suspend fun setInBasket(item: GroceryItem, inBasket: Boolean) = dao.update(item.copy(inBasket = inBasket))
 
     suspend fun removeFromList(item: GroceryItem) = dao.update(item.copy(onList = false, inBasket = false))

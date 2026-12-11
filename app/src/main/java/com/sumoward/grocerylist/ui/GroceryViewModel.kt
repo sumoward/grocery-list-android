@@ -74,7 +74,7 @@ class GroceryViewModel(private val repository: GroceryRepository) : ViewModel() 
     val messages: SharedFlow<UiMessage> = _messages
 
     private fun message(text: String, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
-        _messages.tryEmit(UiMessage(text, actionLabel, onAction))
+        viewModelScope.launch { _messages.emit(UiMessage(text, actionLabel, onAction)) }
     }
 
     init {
@@ -100,7 +100,7 @@ class GroceryViewModel(private val repository: GroceryRepository) : ViewModel() 
         }
     }
 
-    fun addItem(item: GroceryItem) = viewModelScope.launch { repository.addToList(item.name) }
+    fun addItem(item: GroceryItem) = viewModelScope.launch { repository.putOnList(item) }
 
     private val _pendingImport = MutableStateFlow<List<ParsedItem>>(emptyList())
 
@@ -126,7 +126,7 @@ class GroceryViewModel(private val repository: GroceryRepository) : ViewModel() 
 
     fun removeFromList(item: GroceryItem) = viewModelScope.launch {
         repository.removeFromList(item)
-        message("Removed ${item.name}", "Undo") { viewModelScope.launch { repository.update(item) } }
+        message("Removed ${item.name}", "Undo") { viewModelScope.launch { repository.restoreToList(item) } }
     }
 
     fun uncheckAll() = viewModelScope.launch {
