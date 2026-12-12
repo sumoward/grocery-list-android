@@ -5,6 +5,8 @@ import com.sumoward.grocerylist.domain.ParsedItem
 import com.sumoward.grocerylist.domain.Recurrence
 import com.sumoward.grocerylist.domain.Staples
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Single source of truth for the grocery list. Currently backed by a local Room database;
@@ -13,9 +15,12 @@ import kotlinx.coroutines.flow.Flow
 class GroceryRepository(
     private val dao: GroceryDao,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val inTransaction: suspend (suspend () -> Unit) -> Unit = { it() },
 ) {
     val items: Flow<List<GroceryItem>> = dao.observeItems()
     val purchases: Flow<List<Purchase>> = dao.observePurchases()
+
+    private val recurringLock = Mutex()
 
     suspend fun seedStaplesIfEmpty() {
         if (dao.count() == 0) {
@@ -50,9 +55,17 @@ class GroceryRepository(
         }
     }
 
+    /** Adds every parsed item in one transaction, so the list updates once instead of per item. */
     suspend fun addAll(parsed: List<ParsedItem>) {
-        parsed.forEach { addToList(it.name, it.quantity) }
+        if (parsed.isEmpty()) return
+        inTransaction { parsed.forEach { addToList(it.name, it.quantity) } }
     }
+
+    /** Puts a known item back on the list by id, keeping whatever its current saved details are. */
+    suspend fun putOnList(item: GroceryItem) = dao.putOnList(item.id, clock())
+
+    /** Undoes [removeFromList] without overwriting edits made to the item since. */
+    suspend fun restoreToList(item: GroceryItem) = dao.restoreToList(item.id, item.inBasket)
 
     suspend fun setInBasket(item: GroceryItem, inBasket: Boolean) = dao.update(item.copy(inBasket = inBasket))
 
@@ -62,10 +75,13 @@ class GroceryRepository(
 
     suspend fun delete(item: GroceryItem) = dao.delete(item)
 
+    /** Unticks everything in the basket, keeping it on the list. Returns how many were unticked. */
+    suspend fun uncheckAll(): Int = dao.uncheckAll()
+
     /** Marks everything in the basket as bought and clears it off the list. */
     suspend fun finishShopping(): Int {
         val now = clock()
-        val bought = dao.getItems().filter { it.onList && it.inBasket }
+        val bought = dao.getInBasket()
         if (bought.isEmpty()) return 0
         dao.recordPurchases(
             bought.map { it.copy(onList = false, inBasket = false, lastBoughtAt = now) },
@@ -75,10 +91,10 @@ class GroceryRepository(
     }
 
     /** Puts repeating items whose interval has elapsed back on the list. Returns how many were added. */
-    suspend fun applyRecurring(): Int {
+    suspend fun applyRecurring(): Int = recurringLock.withLock {
         val now = clock()
-        val due = dao.getItems().filter { Recurrence.isDue(it, now) }
+        val due = dao.getRepeatingOffList().filter { Recurrence.isDue(it, now) }
         if (due.isNotEmpty()) dao.updateAll(due.map { it.copy(onList = true, inBasket = false, addedToListAt = now) })
-        return due.size
+        due.size
     }
 }

@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.GroceryList" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/brand_green</item>
+        <item name="android:colorAccent">@color/brand_green</item>
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

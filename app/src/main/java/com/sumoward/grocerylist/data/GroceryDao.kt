@@ -20,6 +20,12 @@ interface GroceryDao {
     @Query("SELECT * FROM items")
     suspend fun getItems(): List<GroceryItem>
 
+    @Query("SELECT * FROM items WHERE onList = 1 AND inBasket = 1")
+    suspend fun getInBasket(): List<GroceryItem>
+
+    @Query("SELECT * FROM items WHERE repeatEveryDays > 0 AND onList = 0")
+    suspend fun getRepeatingOffList(): List<GroceryItem>
+
     @Query("SELECT * FROM items WHERE name = :name COLLATE NOCASE LIMIT 1")
     suspend fun findByName(name: String): GroceryItem?
 
@@ -40,6 +46,15 @@ interface GroceryDao {
 
     @Delete
     suspend fun delete(item: GroceryItem)
+
+    @Query("UPDATE items SET inBasket = 0 WHERE onList = 1 AND inBasket = 1")
+    suspend fun uncheckAll(): Int
+
+    @Query("UPDATE items SET onList = 1, inBasket = 0, addedToListAt = CASE WHEN onList = 1 THEN addedToListAt ELSE :now END WHERE id = :id")
+    suspend fun putOnList(id: Long, now: Long)
+
+    @Query("UPDATE items SET onList = 1, inBasket = :inBasket WHERE id = :id")
+    suspend fun restoreToList(id: Long, inBasket: Boolean)
 
     @Insert
     suspend fun insertPurchases(purchases: List<Purchase>)

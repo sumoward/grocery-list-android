@@ -24,10 +24,35 @@ object ShareFormatter {
     private val trailingQuantity = Regex("""^(.*\S)\s*\(([^()]+)\)\s*$""")
     private val leadingQuantity = Regex("""^(\d+(?:\.\d+)?\s*(?:x|kg|g|l|ml|pack|packs|dozen)?)\s+(.+)$""", RegexOption.IGNORE_CASE)
 
+    /**
+     * Splits on commas that aren't inside a closed "(…)", so "Milk (1,5L), bread" stays two items.
+     * An unclosed "(" is treated as plain text.
+     */
+    private fun splitOutsideBrackets(line: String): List<String> {
+        val open = ArrayDeque<Int>()
+        val inside = BooleanArray(line.length)
+        line.forEachIndexed { i, c ->
+            when (c) {
+                '(' -> open.addLast(i)
+                ')' -> open.removeLastOrNull()?.let { from -> inside.fill(true, from, i) }
+            }
+        }
+        val parts = mutableListOf<String>()
+        var start = 0
+        line.forEachIndexed { i, c ->
+            if (c == ',' && !inside[i]) {
+                parts += line.substring(start, i)
+                start = i + 1
+            }
+        }
+        parts += line.substring(start)
+        return parts
+    }
+
     /** Parses a pasted/shared list (e.g. forwarded from WhatsApp) into items. */
     fun parse(text: String): List<ParsedItem> =
         text.lines()
-            .flatMap { line -> if (bullet.containsMatchIn(line) || !line.contains(',')) listOf(line) else line.split(',') }
+            .flatMap { line -> if (bullet.containsMatchIn(line) || !line.contains(',')) listOf(line) else splitOutsideBrackets(line) }
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .filterNot { it.startsWith("*") && it.endsWith("*") && it.length > 1 }
