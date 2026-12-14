@@ -3,6 +3,8 @@
 [![Android checks](https://github.com/sumoward/grocery-list-android/actions/workflows/android.yml/badge.svg)](https://github.com/sumoward/grocery-list-android/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1f7a4c.svg)](LICENSE)
 [![Kotlin + Compose](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-7f52ff.svg)](build.gradle.kts)
+[![Wiki](https://img.shields.io/badge/Docs-Wiki-2b6777.svg)](https://github.com/sumoward/grocery-list-android/wiki)
+[![Learning Lab](https://img.shields.io/badge/Lab-sumoward.github.io-1f7a4c.svg)](https://sumoward.github.io)
 
 A shared family grocery list for Android, built with Kotlin + Jetpack Compose.
 
@@ -22,6 +24,13 @@ Requires JDK 17 and the Android SDK (platform 35).
 ./gradlew testDebugUnitTest assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Documentation
+
+- **[GitHub Wiki](https://github.com/sumoward/grocery-list-android/wiki)** — Setup guide, architecture overview, and usage FAQ
+- **[Architecture](docs/ARCHITECTURE.md)** — Module breakdown and Mermaid data-flow diagram
+- **[Privacy Policy](PRIVACY.md)** — Local-first storage and permissions summary
+- **[Changelog](CHANGELOG.md)** — Version history and documentation updates
 
 ## Roadmap
 
